@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genius - Jogo de Memória</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Arial", sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 3em;
+            color: #333;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            letter-spacing: 5px;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 30px auto;
+            max-width: 400px;
+            aspect-ratio: 1;
+        }
+
+        .button {
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .button:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .button:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        .button:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .button-green {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .button-red {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+        }
+
+        .button-yellow {
+            background: linear-gradient(135deg, #f9f503 0%, #9bf903 100%);
+        }
+
+        .button-blue {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .button.active {
+            filter: brightness(1.5);
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.8);
+            transform: scale(0.95);
+        }
+
+        .button.pressed {
+            animation: press 0.3s ease;
+        }
+
+        @keyframes press {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(0.9);
+                filter: brightness(1.8);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .control-btn {
+            padding: 12px 30px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .control-btn:active {
+            transform: translateY(0);
+        }
+
+        .status {
+            margin-top: 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+            min-height: 30px;
+            color: #333;
+        }
+
+        .status.success {
+            color: #38ef7d;
+        }
+
+        .status.error {
+            color: #eb3349;
+        }
+
+        .status.waiting {
+            color: #667eea;
+        }
+
+        /* Media queries para dispositivos móveis */
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+                border-radius: 15px;
+            }
+
+            h1 {
+                font-size: 2em;
+                letter-spacing: 3px;
+                margin-bottom: 15px;
+            }
+
+            .game-info {
+                font-size: 1em;
+                margin-bottom: 20px;
+            }
+
+            .game-board {
+                gap: 15px;
+                max-width: 100%;
+                margin: 20px auto;
+            }
+
+            .button {
+                border-radius: 15px;
+                -webkit-tap-highlight-color: transparent;
+                touch-action: manipulation;
+            }
+
+            .controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .control-btn {
+                width: 100%;
+                padding: 15px;
+                font-size: 1em;
+            }
+
+            .status {
+                font-size: 1em;
+                min-height: 25px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 1.5em;
+                letter-spacing: 2px;
+            }
+
+            .game-board {
+                gap: 10px;
+            }
+        }
+
+        /* Prevenir zoom em inputs em iOS */
+        @media screen and (max-width: 600px) {
+            input,
+            select,
+            textarea {
+                font-size: 16px !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>GENIUS</h1>
+        <div class="game-info">
+            <div class="score">
+                <span>Pontuação: </span>
+                <span id="score">0</span>
+            </div>
+            <div class="level">
+                <span>Nível: </span>
+                <span id="level">1</span>
+            </div>
+        </div>
+        
+        <div class="game-board">
+            <button class="button button-green" id="green" data-color="green" data-sound="green"></button>
+            <button class="button button-red" id="red" data-color="red" data-sound="red"></button>
+            <button class="button button-yellow" id="yellow" data-color="yellow" data-sound="yellow"></button>
+            <button class="button button-blue" id="blue" data-color="blue" data-sound="blue"></button>
+        </div>
+        
+        <div class="controls">
+            <button id="start-btn" class="control-btn">Iniciar</button>
+            <button id="reset-btn" class="control-btn">Reiniciar</button>
+        </div>
+        
+        <div class="status" id="status"></div>
+    </div>
+    
+    <script>
+        class GeniusGame {
+            constructor() {
+                this.sequence = [];
+                this.userSequence = [];
+                this.score = 0;
+                this.level = 1;
+                this.isPlaying = false;
+                this.isUserTurn = false;
+                this.currentStep = 0;
+
+                this.buttons = {
+                    green: document.getElementById("green"),
+                    red: document.getElementById("red"),
+                    yellow: document.getElementById("yellow"),
+                    blue: document.getElementById("blue"),
+                };
+
+                this.startBtn = document.getElementById("start-btn");
+                this.resetBtn = document.getElementById("reset-btn");
+                this.scoreElement = document.getElementById("score");
+                this.levelElement = document.getElementById("level");
+                this.statusElement = document.getElementById("status");
+
+                this.audioContext = null;
+                this.initAudio();
+                this.setupEventListeners();
+            }
+
+            initAudio() {
+                try {
+                    this.audioContext = new (window.AudioContext ||
+                        window.webkitAudioContext)();
+                } catch (e) {
+                    console.warn("Web Audio API não suportada");
+                }
+            }
+
+            resumeAudioContext() {
+                // Necessário para dispositivos móveis - requer interação do usuário
+                if (this.audioContext && this.audioContext.state === "suspended") {
+                    this.audioContext.resume();
+                }
+            }
+
+            playSound(frequency, duration = 200) {
+                if (!this.audioContext) return;
+
+                // Garante que o contexto de áudio está ativo (importante para mobile)
+                this.resumeAudioContext();
+
+                const oscillator = this.audioContext.createOscillator();
+                const gainNode = this.audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(this.audioContext.destination);
+
+                oscillator.frequency.value = frequency;
+                oscillator.type = "sine";
+
+                gainNode.gain.setValueAtTime(0.3, this.audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(
+                    0.01,
+                    this.audioContext.currentTime + duration / 1000
+                );
+
+                oscillator.start(this.audioContext.currentTime);
+                oscillator.stop(this.audioContext.currentTime + duration / 1000);
+            }
+
+            getSoundFrequency(color) {
+                const frequencies = {
+                    green: 523.25, // C5
+                    red: 659.25, // E5
+                    yellow: 783.99, // G5
+                    blue: 987.77, // B5
+                };
+                return frequencies[color];
+            }
+
+            setupEventListeners() {
+                this.startBtn.addEventListener("click", () => {
+                    this.resumeAudioContext(); // Ativa áudio na primeira interação
+                    this.startGame();
+                });
+                this.resetBtn.addEventListener("click", () => this.resetGame());
+
+                Object.keys(this.buttons).forEach((color) => {
+                    this.buttons[color].addEventListener("click", () => {
+                        this.resumeAudioContext(); // Ativa áudio na primeira interação
+                        this.handleButtonClick(color);
+                    });
+                    // Suporte para touch events em dispositivos móveis
+                    this.buttons[color].addEventListener("touchstart", (e) => {
+                        e.preventDefault();
+                        this.resumeAudioContext();
+                        this.handleButtonClick(color);
+                    });
+                });
+            }
+
+            startGame() {
+                if (this.isPlaying) return;
+
+                this.isPlaying = true;
+                this.sequence = [];
+                this.userSequence = [];
+                this.score = 0;
+                this.level = 1;
+                this.currentStep = 0;
+
+                this.updateDisplay();
+                this.setStatus("Atenção! Observe a sequência...", "waiting");
+                this.startBtn.disabled = true;
+
+                this.disableButtons();
+
+                setTimeout(() => {
+                    this.addToSequence();
+                    this.playSequence();
+                }, 1000);
+            }
+
+            resetGame() {
+                this.isPlaying = false;
+                this.isUserTurn = false;
+                this.sequence = [];
+                this.userSequence = [];
+                this.score = 0;
+                this.level = 1;
+                this.currentStep = 0;
+
+                this.updateDisplay();
+                this.setStatus("");
+                this.startBtn.disabled = false;
+                this.enableButtons();
+            }
+
+            addToSequence() {
+                const colors = ["green", "red", "yellow", "blue"];
+                const randomColor = colors[Math.floor(Math.random() * colors.length)];
+                this.sequence.push(randomColor);
+            }
+
+            async playSequence() {
+                this.isUserTurn = false;
+                this.disableButtons();
+
+                for (let i = 0; i < this.sequence.length; i++) {
+                    const color = this.sequence[i];
+                    await this.activateButton(color);
+                    await this.delay(300);
+                }
+
+                this.isUserTurn = true;
+                this.userSequence = [];
+                this.currentStep = 0;
+                this.enableButtons();
+                this.setStatus("Sua vez! Reproduza a sequência...", "waiting");
+            }
+
+            async activateButton(color) {
+                const button = this.buttons[color];
+                button.classList.add("active");
+                this.playSound(this.getSoundFrequency(color));
+
+                await this.delay(300);
+
+                button.classList.remove("active");
+            }
+
+            handleButtonClick(color) {
+                if (!this.isUserTurn || !this.isPlaying) return;
+
+                this.userSequence.push(color);
+                this.activateButton(color);
+                this.checkSequence();
+            }
+
+            checkSequence() {
+                const currentIndex = this.userSequence.length - 1;
+
+                if (this.userSequence[currentIndex] !== this.sequence[currentIndex]) {
+                    this.gameOver();
+                    return;
+                }
+
+                if (this.userSequence.length === this.sequence.length) {
+                    this.score += 10;
+                    this.level++;
+                    this.updateDisplay();
+                    this.setStatus("Correto! Preparando próxima sequência...", "success");
+
+                    this.disableButtons();
+
+                    setTimeout(() => {
+                        this.addToSequence();
+                        this.playSequence();
+                    }, 1500);
+                }
+            }
+
+            gameOver() {
+                this.isPlaying = false;
+                this.isUserTurn = false;
+                this.disableButtons();
+                this.setStatus(`Game Over! Pontuação final: ${this.score}`, "error");
+                this.startBtn.disabled = false;
+
+                setTimeout(() => {
+                    if (
+                        confirm(
+                            `Fim de jogo! Sua pontuação foi ${this.score}.\nDeseja jogar novamente?`
+                        )
+                    ) {
+                        this.resetGame();
+                        this.startGame();
+                    }
+                }, 500);
+            }
+
+            enableButtons() {
+                Object.values(this.buttons).forEach((button) => {
+                    button.disabled = false;
+                });
+            }
+
+            disableButtons() {
+                Object.values(this.buttons).forEach((button) => {
+                    button.disabled = true;
+                });
+            }
+
+            updateDisplay() {
+                this.scoreElement.textContent = this.score;
+                this.levelElement.textContent = this.level;
+            }
+
+            setStatus(message, type = "") {
+                this.statusElement.textContent = message;
+                this.statusElement.className = "status " + type;
+            }
+
+            delay(ms) {
+                return new Promise((resolve) => setTimeout(resolve, ms));
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            new GeniusGame();
+        });
+    </script>
+</body>
+</html>
